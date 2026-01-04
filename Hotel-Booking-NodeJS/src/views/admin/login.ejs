@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin đăng nhập</title>
+    <!-- icon web -->
+    <link
+      rel="icon"
+      href="https://www.pinpng.com/pngs/m/144-1449172_hotel-png-icon-hotel-vector-icon-png-transparent.png"
+    />
+    <link rel="stylesheet" href="/client/css/login.css" type="text/css" />
+    <link rel="stylesheet" href="/client/css/loading.css" type="text/css" />
+    <link
+      rel="stylesheet"
+      href="https://maxcdn.bootstrapcdn.com/font-awesome/4.7.0/css/font-awesome.min.css"
+      type="text/css"
+    />
+    <style></style>
+  </head>
+  <body>
+    <div class="load-animation">
+      <div id="dots1">
+        <span></span>
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+    </div>
+    <div class="overlay">
+      <form>
+        <div class="con">
+          <header class="head-form">
+            <h2>Admin đăng nhập</h2>
+
+            <p>Đăng nhập tài khoản admin để tiếp tục</p>
+          </header>
+
+          <div class="field-set">
+            <!--   user name -->
+            <span class="input-item">
+              <i class="fa fa-user-circle"></i>
+            </span>
+            <!--   user name Input-->
+            <input
+              class="form-input f-username"
+              id="txt-input"
+              type="text"
+              placeholder="username"
+              name="username"
+              required
+            />
+            <h5 class="err-login err-username"></h5>
+            <p></p>
+            <!--   Password -->
+
+            <span class="input-item">
+              <i class="fa fa-key"></i>
+            </span>
+            <!--   Password Input-->
+            <input
+              class="form-input f-password"
+              type="password"
+              placeholder="password"
+              id="pwd"
+              name="password"
+              required
+            />
+
+            <!--      Show/hide password  -->
+            <span>
+              <i
+                class="fa fa-eye"
+                aria-hidden="true"
+                type="button"
+                id="eye"
+              ></i>
+            </span>
+            <p></p>
+            <h5 class="err-login err-password">lỗi pass</h5>
+
+            <button type="button" class="log-in btnLogin">Đăng nhập</button>
+          </div>
+
+          <!--   other buttons -->
+        </div>
+      </form>
+    </div>
+    <script src="https://unpkg.com/axios/dist/axios.min.js"></script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.js"></script>
+    <script>
+      function show() { //hiển thị mật khẩu
+        var p = document.getElementById('pwd');
+        p.setAttribute('type', 'text');
+      }
+
+      function hide() { // ẩn mật khẩu
+        var p = document.getElementById('pwd');
+        p.setAttribute('type', 'password');
+      }
+
+      var pwShown = 0;
+
+      //1 click là show
+      document.getElementById('eye').addEventListener(
+        'click',
+        function () {
+          if (pwShown == 0) {
+            pwShown = 1;
+            show();
+          } else {
+            pwShown = 0;
+            hide();
+          }
+        },
+        false
+      );
+
+      // Sử dụng jQuery để thao tác với cookie khi người dùng đăng nhập
+      $(function () {
+        // Hàm tạo cookie
+        function setCookie(cname, cvalue, exdays) {
+          const d = new Date();
+          d.setTime(d.getTime() + exdays * 24 * 60 * 60 * 1000); //// Tính thời gian hết hạn cookie
+          let expires = 'expires=' + d.toUTCString();  // Đặt ngày hết hạn của cookie
+          document.cookie = cname + '=' + cvalue + ';' + expires + ';path=/'; // Lưu cookie
+        }
+
+        function getCookie(cname) { // Hàm lấy giá trị của cookie
+          let name = cname + '=';
+          let ca = document.cookie.split(';'); // Tách các cookie ra thành một mảng
+          for (let i = 0; i < ca.length; i++) {
+            let c = ca[i];
+            while (c.charAt(0) == ' ') {
+              c = c.substring(1); // Loại bỏ khoảng trắng thừa
+            }
+            if (c.indexOf(name) == 0) {
+              return c.substring(name.length, c.length); // Trả về giá trị của cookie nếu tìm thấy
+            }
+          }
+          return ''; // Trả về rỗng nếu không tìm thấy cookie
+        }
+
+        // Hàm hiển thị thông báo lỗi tên đăng nhập
+        function ShowErrUsername(message) {
+          $('.err-password').css('display', 'none');
+          $('.err-username').css('display', 'block');
+          $('.err-username').html(message);
+        }
+        // Hàm hiển thị thông báo lỗi mật khẩu
+        function ShowErrPassword(message) {
+          $('.err-username').css('display', 'none');
+          $('.err-password').css('display', 'block');
+          $('.err-password').html(message);
+        }
+        // Lắng nghe sự kiện click trên nút đăng nhập
+        $('.btnLogin').click(function () {
+          let username = $('.f-username').val().trim();
+          let password = $('.f-password').val().trim();
+
+          if (username.length == 0) { // Nếu tên đăng nhập rỗng
+            ShowErrUsername('Bạn chưa nhập tên đăng nhập');
+          } else if (password.length == 0) {
+            ShowErrPassword('Bạn chưa nhập mật khẩu');
+          } else {
+            $('#dots1').css('display', 'block'); // Hiển thị dấu chấm đang tải
+            $.ajax({
+              url: '/admin/login', // Gửi yêu cầu đăng nhập đến server
+              method: 'POST', // Phương thức POST
+              data: { // Dữ liệu gửi đi
+                username,
+                password,
+              },
+            })
+              .then((data) => {
+                $('#dots1').css('display', 'none'); // Ẩn dấu chấm đang tải khi nhận được phản hồi từ server
+                if (data.message == 'success') {
+                  window.location.href = 'login';
+                } else if (data.message == 'wrong username')
+                  ShowErrUsername('Sai tên đăng nhập');
+                else if (data.message == 'wrong password')
+                  ShowErrPassword('Sai mật khẩu');
+                else ShowErrUsername('Tài khoản không hợp lệ');
+              })
+              .catch((err) => {
+                console.log('Không gửi đc request');
+              });
+          }
+        });
+
+         // Lắng nghe sự kiện khi người dùng nhấn phím Enter
+        $(document).keypress(function (event) {
+          var keycode = event.keyCode ? event.keyCode : event.which; // Lấy mã phím
+          if (keycode == '13') { // Nếu phím nhấn là Enter
+            $('.btnLogin').click(); // Thực hiện đăng nhập
+          }
+        });
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,17 @@
+<h1>đặt phòng trực tiếp</h1>
+<script>
+  let listText = document.querySelectorAll( //lấy tất cả các phần tử có class nav-link trong thanh điều hướng có class navbar-vertical
+    '.navbar-vertical .navbar-nav>.nav-item .nav-link'
+  );
+  listText.forEach((item) => { //Duyệt qua tất cả các phần tử trong listText
+    if ( //Nếu phần tử có cả hai lớp này, chúng sẽ bị loại bỏ để bỏ chọn mục menu trước đó
+      item.classList.contains('active') &&
+      item.classList.contains('bg-gradient-primary')
+    )
+      item.classList.remove('active');
+    item.classList.remove('bg-gradient-primary');
+  });
+  //tìm phần tử có class nav-booking, thêm hai lớp active và bg-gradient-primary vào phần tử này, đánh dấu đây là mục menu đang được chọn và thay đổi màu sắc của mục đó
+  document.querySelector('.nav-booking').classList.add('active');
+  document.querySelector('.nav-booking').classList.add('bg-gradient-primary');
+</script>
